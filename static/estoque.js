@@ -27,9 +27,15 @@
   }
 
   function daquiA(dias) {
+    // data LOCAL (toISOString usa UTC e errava 1 dia à noite no Brasil)
     var d = new Date();
     d.setDate(d.getDate() + dias);
-    return d.toISOString().slice(0, 10);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  function semAcento(texto) {
+    return String(texto).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   }
 
   function exemplos() {
@@ -87,9 +93,9 @@
   }
 
   function desenhar() {
-    var termo = buscaEl.value.trim().toLowerCase();
+    var termo = semAcento(buscaEl.value.trim());
     var visiveis = produtos.filter(function (p) {
-      return !termo || (p.nome + " " + (p.categoria || "")).toLowerCase().indexOf(termo) >= 0;
+      return !termo || semAcento(p.nome + " " + (p.categoria || "")).indexOf(termo) >= 0;
     });
 
     document.getElementById("res-total").textContent = produtos.length;
@@ -139,15 +145,23 @@
       li.appendChild(qtd);
 
       var acoes = el("div", "produto-acoes");
-      var btnMov = el("button", "texto pequeno", "Entrada/Saída");
-      btnMov.type = "button";
-      btnMov.addEventListener("click", function () {
-        var v = window.prompt("Quantidade para " + p.nome +
-          "\nPositivo = entrada (ex.: 10). Negativo = saída (ex.: -3).", "");
+      var btnEntrada = el("button", "texto pequeno", "Entrada");
+      btnEntrada.type = "button";
+      btnEntrada.addEventListener("click", function () {
+        var v = window.prompt("Entrada de " + p.nome + " (" + p.unidade + ")\nQuantas unidades entraram?", "");
         if (v === null) return;
         var n = Number(String(v).replace(",", "."));
-        if (!isFinite(n) || n === 0) { window.alert("Quantidade inválida."); return; }
+        if (!isFinite(n) || n <= 0) { window.alert("Quantidade inválida."); return; }
         movimentar(p.id, n);
+      });
+      var btnSaida = el("button", "texto pequeno", "Saída");
+      btnSaida.type = "button";
+      btnSaida.addEventListener("click", function () {
+        var v = window.prompt("Saída de " + p.nome + " (" + p.unidade + ")\nQuantas unidades saíram?", "");
+        if (v === null) return;
+        var n = Number(String(v).replace(",", "."));
+        if (!isFinite(n) || n <= 0) { window.alert("Quantidade inválida."); return; }
+        movimentar(p.id, -n);
       });
       var btnEditar = el("button", "texto pequeno", "Editar");
       btnEditar.type = "button";
@@ -160,7 +174,8 @@
           salvar(); desenhar();
         }
       });
-      acoes.appendChild(btnMov);
+      acoes.appendChild(btnEntrada);
+      acoes.appendChild(btnSaida);
       acoes.appendChild(btnEditar);
       acoes.appendChild(btnApagar);
       li.appendChild(acoes);
@@ -170,11 +185,15 @@
   }
 
   function movimentar(id, delta) {
-    produtos.forEach(function (p) {
-      if (p.id === id) {
-        p.quantidade = Math.max(0, Math.round((Number(p.quantidade) + delta) * 100) / 100);
-      }
-    });
+    var produto = null;
+    produtos.forEach(function (p) { if (p.id === id) produto = p; });
+    if (!produto) return;
+    if (delta < 0 && -delta > Number(produto.quantidade)) {
+      window.alert("Saída maior que o estoque: " + produto.nome + " tem só " +
+        fmtNum(produto.quantidade) + " " + produto.unidade + ". Nada foi alterado.");
+      return;
+    }
+    produto.quantidade = Math.round((Number(produto.quantidade) + delta) * 100) / 100;
     salvar(); desenhar();
   }
 
@@ -237,6 +256,64 @@
     } else {
       window.prompt("Copie a lista:", texto);
     }
+  });
+
+  // ---------- backup (exportar / importar os produtos)
+  document.getElementById("btn-exportar").addEventListener("click", function () {
+    var dados = {
+      app: "RC Estoque",
+      versao: 1,
+      exportado_em: new Date().toISOString(),
+      produtos: produtos
+    };
+    var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "rc-estoque-backup-" + daquiA(0) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  var arquivoEl = document.getElementById("arquivo-backup");
+  document.getElementById("btn-importar").addEventListener("click", function () {
+    arquivoEl.click();
+  });
+  arquivoEl.addEventListener("change", function () {
+    var arquivo = arquivoEl.files && arquivoEl.files[0];
+    arquivoEl.value = "";
+    if (!arquivo) return;
+    var leitor = new FileReader();
+    leitor.onload = function () {
+      try {
+        var dados = JSON.parse(String(leitor.result));
+        var lista = Array.isArray(dados) ? dados : dados.produtos;
+        if (!Array.isArray(lista)) throw new Error("formato");
+        var limpos = lista.filter(function (p) {
+          return p && typeof p.nome === "string" && p.nome.trim();
+        }).map(function (p, i) {
+          return {
+            id: typeof p.id === "string" && p.id ? p.id : "imp" + i + Date.now().toString(36),
+            nome: p.nome.trim().slice(0, 80),
+            categoria: typeof p.categoria === "string" ? p.categoria.slice(0, 40) : "",
+            quantidade: Math.max(0, Number(p.quantidade) || 0),
+            unidade: typeof p.unidade === "string" ? p.unidade.slice(0, 10) : "un",
+            minimo: Math.max(0, Number(p.minimo) || 0),
+            validade: typeof p.validade === "string" ? p.validade.slice(0, 10) : ""
+          };
+        });
+        if (!limpos.length) throw new Error("vazio");
+        if (!window.confirm("Importar " + limpos.length + " produto(s) do backup?\n" +
+            "Isso substitui os produtos atuais deste aparelho.")) return;
+        produtos = limpos;
+        salvar(); desenhar();
+        window.alert("Backup importado: " + limpos.length + " produto(s).");
+      } catch (e) {
+        window.alert("Não consegui ler esse arquivo. Use um backup exportado pelo RC Estoque.");
+      }
+    };
+    leitor.readAsText(arquivo);
   });
 
   desenhar();

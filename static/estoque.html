@@ -19,7 +19,7 @@
         <span class="ponto"></span><h1>RC Estoque</h1>
       </div>
       <div class="acoes">
-        <button id="btn-novo" class="texto destaque" type="button">+ Novo produto</button>
+        <button id="btn-novo" class="texto destaque" type="button">+ Novo</button>
       </div>
     </header>
 
@@ -80,6 +80,16 @@
 
       <p class="suave rodape">Protótipo do RC: os dados ficam salvos neste aparelho.
       Na versão para clientes, cada loja terá sua conta e os alertas chegam no celular do dono.</p>
+
+      <section class="backup" aria-label="Backup do estoque">
+        <h2>Backup</h2>
+        <p class="suave">Guarde uma cópia dos produtos ou restaure em outro aparelho.</p>
+        <div class="linha botoes">
+          <button id="btn-exportar" class="texto" type="button">⬇ Exportar backup</button>
+          <button id="btn-importar" class="texto" type="button">⬆ Importar backup</button>
+          <input id="arquivo-backup" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
     </main>
   </div>
   <script src="estoque.js"></script>

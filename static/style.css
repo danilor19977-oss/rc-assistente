@@ -228,3 +228,11 @@ input[type="text"]:focus { outline: 2px solid var(--ciano); outline-offset: 1px;
 .texto.pequeno { min-height: 36px; font-size: 0.85rem; }
 .texto.perigo { color: #f87171; }
 .rodape { line-height: 1.5; }
+.marca h1 { white-space: nowrap; }
+.backup {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 14px;
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.backup h2 { margin: 0; font-size: 1.05rem; }
+.backup p { margin: 0; }
+.backup .linha.botoes { display: flex; gap: 10px; flex-wrap: wrap; }

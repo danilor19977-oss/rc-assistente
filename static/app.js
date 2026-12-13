@@ -109,7 +109,13 @@
     let link = null;
 
     if (acao && acao.tipo === "abrir") {
-      // Se o navegador bloquear a nova aba, mostramos um botão para clicar.
+      // Páginas do próprio RC (ex.: /estoque) abrem na mesma tela;
+      // sites de fora abrem em outra aba (com botão se o navegador bloquear).
+      if (typeof acao.url === "string" && acao.url.startsWith("/") &&
+          !acao.url.startsWith("//")) {
+        window.location.href = acao.url;
+        return;
+      }
       if (!abrirSite(acao.url)) link = { url: acao.url, nome: acao.nome || "o site" };
     } else if (acao && acao.tipo === "salvar_atalho") {
       atalhos[acao.nome] = acao.url;
