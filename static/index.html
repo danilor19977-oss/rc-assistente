@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RC</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RC, seu assistente pessoal por voz e texto.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="marca"><span class="ponto"></span><h1>RC</h1></div>
+      <div class="acoes">
+        <button id="btn-instalar" class="texto" type="button" hidden>Instalar app</button>
+        <button id="btn-voz" class="icone" type="button" aria-pressed="true"
+                title="Ligar ou desligar a voz do RC" aria-label="Voz do RC">🔊</button>
+        <button id="btn-limpar" class="icone" type="button"
+                title="Limpar conversa" aria-label="Limpar conversa">🗑️</button>
+      </div>
+    </header>
+
+    <main id="chat" aria-live="polite"></main>
+
+    <div class="sugestoes" id="sugestoes">
+      <button type="button" data-cmd="que horas são">Que horas são</button>
+      <button type="button" data-cmd="abrir youtube">Abrir YouTube</button>
+      <button type="button" data-cmd="tocar lofi no youtube">Tocar lofi</button>
+      <button type="button" data-cmd="quanto é 15 vezes 8">Calculadora</button>
+      <button type="button" data-cmd="ajuda">Ajuda</button>
+    </div>
+
+    <form id="form" autocomplete="off">
+      <input id="texto" type="text" placeholder="Digite ou fale um comando"
+             aria-label="Comando" enterkeyhint="send" maxlength="300">
+      <button id="btn-mic" class="mic" type="button" title="Falar" aria-label="Falar">🎤</button>
+      <button class="enviar" type="submit">Enviar</button>
+    </form>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
