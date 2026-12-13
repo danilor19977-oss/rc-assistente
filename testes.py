@@ -78,6 +78,7 @@ class TestesCerebro(unittest.TestCase):
         self.assertEqual(acao("estoque")["url"], "/estoque")
         self.assertEqual(acao("abrir estoque")["url"], "/estoque")
         self.assertEqual(acao("controle de estoque")["url"], "/estoque")
+        self.assertEqual(acao("abrir meu estoque")["url"], "/estoque")
         self.assertIn("estoque", resposta("ajuda"))
 
     def test_entradas_estranhas(self):

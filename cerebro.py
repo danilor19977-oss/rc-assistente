@@ -263,8 +263,10 @@ def processar(texto, agora=None, atalhos=None):
 
     # --- controle de estoque (página do próprio RC)
     if n in ("estoque", "controle de estoque", "meu estoque",
-             "abrir estoque", "abrir o estoque", "ver estoque",
-             "ver o estoque", "estoque de produtos"):
+             "abrir estoque", "abrir o estoque", "abrir meu estoque",
+             "ver estoque", "ver o estoque", "ver meu estoque",
+             "mostrar estoque", "mostrar o estoque",
+             "estoque de produtos"):
         return _resposta("Abrindo o controle de estoque, senhor.",
                          _abrir("o estoque", "/estoque"))
 
