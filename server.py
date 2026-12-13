@@ -54,6 +54,8 @@ class Manipulador(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True})
         if caminho == "/":
             caminho = "/index.html"
+        if caminho == "/estoque":
+            caminho = "/estoque.html"
         alvo = (PASTA_ESTATICA / caminho.lstrip("/")).resolve()
         # só entrega arquivos de dentro da pasta static/
         if PASTA_ESTATICA not in alvo.parents or not alvo.is_file():

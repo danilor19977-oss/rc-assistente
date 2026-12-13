@@ -44,6 +44,7 @@ SITES = {
     "g1": "https://g1.globo.com",
     "mercado livre": "https://www.mercadolivre.com.br",
     "amazon": "https://www.amazon.com.br",
+    "estoque": "/estoque",  # página do próprio RC (controle de estoque)
 }
 
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
@@ -60,6 +61,7 @@ AJUDA = (
     "• mapa de <lugar> / como chegar em <lugar>\n"
     "• quanto é 15 vezes 8 (calculadora)\n"
     "• criar atalho <nome> <link> / meus atalhos / apagar atalho <nome>\n"
+    "• estoque (controle de estoque, com alerta de item acabando e validade)\n"
     "• limpar (limpa a conversa)"
 )
 
@@ -258,6 +260,13 @@ def processar(texto, agora=None, atalhos=None):
 
     if n in ("obrigado", "obrigada", "valeu"):
         return _resposta("Por nada, senhor.")
+
+    # --- controle de estoque (página do próprio RC)
+    if n in ("estoque", "controle de estoque", "meu estoque",
+             "abrir estoque", "abrir o estoque", "ver estoque",
+             "ver o estoque", "estoque de produtos"):
+        return _resposta("Abrindo o controle de estoque, senhor.",
+                         _abrir("o estoque", "/estoque"))
 
     # --- atalhos pessoais (ficam só com você, nunca no código)
     m = re.match(r"^(?:criar|salvar|novo|adicionar)\s+atalho\s+(\S+)\s+(\S+)$",

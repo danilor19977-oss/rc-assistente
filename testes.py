@@ -74,6 +74,12 @@ class TestesCerebro(unittest.TestCase):
         self.assertIn("Não entendi", resposta("quanto é __import__('os')"))
         self.assertIn("Não entendi", resposta("quanto é 9 elevado a 9999999"))
 
+    def test_estoque(self):
+        self.assertEqual(acao("estoque")["url"], "/estoque")
+        self.assertEqual(acao("abrir estoque")["url"], "/estoque")
+        self.assertEqual(acao("controle de estoque")["url"], "/estoque")
+        self.assertIn("estoque", resposta("ajuda"))
+
     def test_entradas_estranhas(self):
         self.assertIn("Não ouvi", resposta(""))
         self.assertIn("Não ouvi", cerebro.processar(None)["resposta"])
