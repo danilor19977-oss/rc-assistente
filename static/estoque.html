@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RC Estoque</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RC Estoque: controle de estoque simples, com alerta de item acabando e de validade.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app estoque">
+    <header>
+      <div class="marca">
+        <a class="voltar" href="/" aria-label="Voltar para o RC">←</a>
+        <span class="ponto"></span><h1>RC Estoque</h1>
+      </div>
+      <div class="acoes">
+        <button id="btn-novo" class="texto destaque" type="button">+ Novo produto</button>
+      </div>
+    </header>
+
+    <main class="estoque-main">
+      <section class="resumo" aria-label="Resumo do estoque">
+        <div class="cartao"><strong id="res-total">0</strong><span>produtos</span></div>
+        <div class="cartao alerta"><strong id="res-acabando">0</strong><span>acabando</span></div>
+        <div class="cartao alerta"><strong id="res-vencendo">0</strong><span>vencendo</span></div>
+      </section>
+
+      <section id="alertas" class="alertas" hidden>
+        <h2>⚠️ Precisa de atenção</h2>
+        <ul id="lista-alertas"></ul>
+        <button id="btn-lista-compras" class="texto" type="button">Copiar lista de compras</button>
+      </section>
+
+      <form id="form-produto" class="form-produto" hidden>
+        <h2 id="form-titulo">Novo produto</h2>
+        <label>Nome do produto
+          <input id="f-nome" type="text" required maxlength="80" placeholder="Ex.: Leite integral 1L">
+        </label>
+        <div class="linha">
+          <label>Categoria
+            <input id="f-categoria" type="text" maxlength="40" placeholder="Ex.: Laticínios">
+          </label>
+          <label>Unidade
+            <select id="f-unidade">
+              <option value="un">un (unidade)</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L (litro)</option>
+              <option value="ml">ml</option>
+              <option value="cx">cx (caixa)</option>
+              <option value="pct">pct (pacote)</option>
+            </select>
+          </label>
+        </div>
+        <div class="linha">
+          <label>Quantidade atual
+            <input id="f-quantidade" type="number" min="0" step="any" required value="0">
+          </label>
+          <label>Estoque mínimo (alerta)
+            <input id="f-minimo" type="number" min="0" step="any" required value="1">
+          </label>
+        </div>
+        <label>Validade (se tiver)
+          <input id="f-validade" type="date">
+        </label>
+        <div class="linha botoes">
+          <button type="submit" class="enviar">Salvar produto</button>
+          <button type="button" id="btn-cancelar" class="texto">Cancelar</button>
+        </div>
+      </form>
+
+      <input id="busca" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
+      <ul id="lista-produtos" class="lista-produtos"></ul>
+      <p id="vazio" class="suave" hidden>Nenhum produto ainda. Toque em "+ Novo produto" para começar.</p>
+
+      <p class="suave rodape">Protótipo do RC: os dados ficam salvos neste aparelho.
+      Na versão para clientes, cada loja terá sua conta e os alertas chegam no celular do dono.</p>
+    </main>
+  </div>
+  <script src="estoque.js"></script>
+</body>
+</html>

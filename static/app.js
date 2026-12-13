@@ -39,6 +39,10 @@
   }
 
   function urlSegura(url) {
+    // páginas do próprio RC (ex.: /estoque) também são seguras
+    if (typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) {
+      return true;
+    }
     try {
       const p = new URL(url).protocol;
       return p === "http:" || p === "https:";
