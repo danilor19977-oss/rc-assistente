@@ -1,0 +1,5 @@
+# Só para o rc_local.py (voz e microfone no PC). O site NÃO precisa disto.
+# Instalar com: pip install -r requirements-voz.txt
+pyttsx3
+SpeechRecognition
+PyAudio

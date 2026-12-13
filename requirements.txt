@@ -1,0 +1,1 @@
+# O site não precisa de nenhum pacote (só a biblioteca padrão do Python).
