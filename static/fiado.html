@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RC Fiado Certo</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RC Fiado Certo: controle de fiado simples para mercadinhos, com saldo por cliente, alerta de atraso e cobrança pelo WhatsApp.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app estoque">
+    <header>
+      <div class="marca">
+        <a class="voltar" href="/" aria-label="Voltar para o RC">←</a>
+        <span class="ponto"></span><h1>RC Fiado Certo</h1>
+      </div>
+      <div class="acoes">
+        <button id="btn-novo" class="texto destaque" type="button">+ Novo</button>
+      </div>
+    </header>
+
+    <main class="estoque-main">
+      <section class="resumo" aria-label="Resumo do fiado">
+        <div class="cartao"><strong id="res-total">R$ 0</strong><span>a receber</span></div>
+        <div class="cartao"><strong id="res-clientes">0</strong><span>devendo</span></div>
+        <div class="cartao alerta"><strong id="res-atrasados">0</strong><span>atrasados</span></div>
+      </section>
+
+      <section id="alertas" class="alertas" hidden>
+        <h2>⚠️ Precisa de atenção</h2>
+        <ul id="lista-alertas"></ul>
+      </section>
+
+      <form id="form-cliente" class="form-produto" hidden>
+        <h2 id="form-titulo">Novo cliente</h2>
+        <label>Nome do cliente
+          <input id="f-nome" type="text" required maxlength="80" placeholder="Ex.: Dona Maria">
+        </label>
+        <div class="linha">
+          <label>WhatsApp (com DDD)
+            <input id="f-telefone" type="tel" maxlength="20" placeholder="Ex.: 42 99999-0000">
+          </label>
+          <label>Limite de fiado (R$, opcional)
+            <input id="f-limite" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 300">
+          </label>
+        </div>
+        <div class="linha botoes">
+          <button class="texto destaque" type="submit">Salvar</button>
+          <button id="btn-cancelar" class="texto" type="button">Cancelar</button>
+        </div>
+      </form>
+
+      <section id="historico" class="form-produto" hidden>
+        <h2 id="historico-titulo">Histórico</h2>
+        <ul id="lista-historico" class="lista-historico"></ul>
+        <div class="linha botoes">
+          <button id="btn-fechar-historico" class="texto" type="button">Fechar</button>
+        </div>
+      </section>
+
+      <label class="busca">Buscar cliente
+        <input id="busca" type="search" placeholder="Ex.: maria" autocomplete="off">
+      </label>
+
+      <section id="lista-clientes" class="lista-produtos" aria-label="Clientes"></section>
+      <p id="vazio" class="suave" hidden>Nenhum cliente encontrado.</p>
+
+      <p class="suave rodape">Protótipo do RC: os dados ficam salvos neste aparelho.
+      Na versão para clientes, cada loja terá sua conta e os alertas chegam no celular do dono.</p>
+
+      <section class="backup" aria-label="Backup do fiado">
+        <h2>Backup</h2>
+        <p class="suave">Guarde uma cópia dos clientes e lançamentos ou restaure em outro aparelho.</p>
+        <div class="linha botoes">
+          <button id="btn-exportar" class="texto" type="button">⬇ Exportar backup</button>
+          <button id="btn-importar" class="texto" type="button">⬆ Importar backup</button>
+          <input id="arquivo-backup" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="fiado.js"></script>
+</body>
+</html>

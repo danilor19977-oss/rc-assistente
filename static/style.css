@@ -236,3 +236,8 @@ input[type="text"]:focus { outline: 2px solid var(--ciano); outline-offset: 1px;
 .backup h2 { margin: 0; font-size: 1.05rem; }
 .backup p { margin: 0; }
 .backup .linha.botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.produto-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.produto-cab h3 { margin: 0; }
+.alerta-texto { color: #ff8a80; font-weight: 700; }
+.lista-historico { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.lista-historico .pago { color: #8be08b; }

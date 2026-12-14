@@ -1,9 +1,10 @@
 // Service worker: deixa o RC instalável e abrindo a tela mesmo sem internet.
 // A API (/api/...) nunca é guardada: os comandos sempre vão ao servidor.
-const CACHE = "rc-v2";
+const CACHE = "rc-v3";
 const ARQUIVOS = [
   "/", "/index.html", "/style.css", "/app.js",
   "/estoque", "/estoque.html", "/estoque.js",
+  "/fiado", "/fiado.html", "/fiado.js",
   "/manifest.webmanifest", "/icon-192.png", "/icon-512.png",
 ];
 
