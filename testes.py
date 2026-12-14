@@ -81,6 +81,12 @@ class TestesCerebro(unittest.TestCase):
         self.assertEqual(acao("abrir meu estoque")["url"], "/estoque")
         self.assertIn("estoque", resposta("ajuda"))
 
+    def test_fiado(self):
+        self.assertEqual(acao("fiado")["url"], "/fiado")
+        self.assertEqual(acao("abrir meu fiado")["url"], "/fiado")
+        self.assertEqual(acao("controle de fiado")["url"], "/fiado")
+        self.assertIn("fiado", resposta("ajuda"))
+
     def test_entradas_estranhas(self):
         self.assertIn("Não ouvi", resposta(""))
         self.assertIn("Não ouvi", cerebro.processar(None)["resposta"])

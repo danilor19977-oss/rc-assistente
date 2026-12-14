@@ -45,6 +45,7 @@ SITES = {
     "mercado livre": "https://www.mercadolivre.com.br",
     "amazon": "https://www.amazon.com.br",
     "estoque": "/estoque",  # página do próprio RC (controle de estoque)
+    "fiado": "/fiado",  # página do próprio RC (controle de fiado)
 }
 
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
@@ -62,6 +63,7 @@ AJUDA = (
     "• quanto é 15 vezes 8 (calculadora)\n"
     "• criar atalho <nome> <link> / meus atalhos / apagar atalho <nome>\n"
     "• estoque (controle de estoque, com alerta de item acabando e validade)\n"
+    "• fiado (controle de fiado, com saldo por cliente e alerta de atraso)\n"
     "• limpar (limpa a conversa)"
 )
 
@@ -269,6 +271,15 @@ def processar(texto, agora=None, atalhos=None):
              "estoque de produtos"):
         return _resposta("Abrindo o controle de estoque, senhor.",
                          _abrir("o estoque", "/estoque"))
+
+    # --- controle de fiado (página do próprio RC)
+    if n in ("fiado", "fiado certo", "controle de fiado", "meu fiado",
+             "abrir fiado", "abrir o fiado", "abrir meu fiado",
+             "ver fiado", "ver o fiado", "ver meu fiado",
+             "mostrar fiado", "mostrar o fiado",
+             "caderneta", "abrir caderneta"):
+        return _resposta("Abrindo o Fiado Certo, senhor.",
+                         _abrir("o fiado", "/fiado"))
 
     # --- atalhos pessoais (ficam só com você, nunca no código)
     m = re.match(r"^(?:criar|salvar|novo|adicionar)\s+atalho\s+(\S+)\s+(\S+)$",
