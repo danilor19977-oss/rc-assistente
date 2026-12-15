@@ -26,6 +26,7 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; "
        "script-src 'self'; connect-src 'self'; manifest-src 'self'; "
+       "media-src 'self' blob:; "
        "base-uri 'none'; frame-ancestors 'none'")
 
 
@@ -58,6 +59,8 @@ class Manipulador(BaseHTTPRequestHandler):
             caminho = "/estoque.html"
         if caminho == "/fiado":
             caminho = "/fiado.html"
+        if caminho == "/preco":
+            caminho = "/preco.html"
         alvo = (PASTA_ESTATICA / caminho.lstrip("/")).resolve()
         # só entrega arquivos de dentro da pasta static/
         if PASTA_ESTATICA not in alvo.parents or not alvo.is_file():

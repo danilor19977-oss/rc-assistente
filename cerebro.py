@@ -46,6 +46,8 @@ SITES = {
     "amazon": "https://www.amazon.com.br",
     "estoque": "/estoque",  # página do próprio RC (controle de estoque)
     "fiado": "/fiado",  # página do próprio RC (controle de fiado)
+    "preco certo": "/preco",  # página do próprio RC (precificação)
+    "preco": "/preco",
 }
 
 DIAS = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
@@ -64,6 +66,7 @@ AJUDA = (
     "• criar atalho <nome> <link> / meus atalhos / apagar atalho <nome>\n"
     "• estoque (controle de estoque, com alerta de item acabando e validade)\n"
     "• fiado (controle de fiado, com saldo por cliente e alerta de atraso)\n"
+    "• preço certo (custo e preço de venda de bolo, marmita, artesanato...)\n"
     "• limpar (limpa a conversa)"
 )
 
@@ -280,6 +283,14 @@ def processar(texto, agora=None, atalhos=None):
              "caderneta", "abrir caderneta"):
         return _resposta("Abrindo o Fiado Certo, senhor.",
                          _abrir("o fiado", "/fiado"))
+
+    # --- preço certo (página do próprio RC)
+    if n in ("preco certo", "preco", "precificacao", "meu preco certo",
+             "abrir preco certo", "abrir o preco certo",
+             "abrir meu preco certo", "ver preco certo",
+             "mostrar preco certo", "calcular preco", "custo e lucro"):
+        return _resposta("Abrindo o Preço Certo, senhor.",
+                         _abrir("o preço certo", "/preco"))
 
     # --- atalhos pessoais (ficam só com você, nunca no código)
     m = re.match(r"^(?:criar|salvar|novo|adicionar)\s+atalho\s+(\S+)\s+(\S+)$",

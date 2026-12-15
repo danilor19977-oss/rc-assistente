@@ -87,6 +87,14 @@ class TestesCerebro(unittest.TestCase):
         self.assertEqual(acao("controle de fiado")["url"], "/fiado")
         self.assertIn("fiado", resposta("ajuda"))
 
+    def test_preco_certo(self):
+        self.assertEqual(acao("preço certo")["url"], "/preco")
+        self.assertEqual(acao("preco certo")["url"], "/preco")
+        self.assertEqual(acao("abrir preço certo")["url"], "/preco")
+        self.assertEqual(acao("precificação")["url"], "/preco")
+        self.assertEqual(acao("abrir preco certo")["url"], "/preco")
+        self.assertIn("preço certo", resposta("ajuda"))
+
     def test_entradas_estranhas(self):
         self.assertIn("Não ouvi", resposta(""))
         self.assertIn("Não ouvi", cerebro.processar(None)["resposta"])
