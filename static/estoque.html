@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RC Estoque</title>
+  <title>RC Estoque Pro</title>
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="RC Estoque: controle de estoque simples, com alerta de item acabando e de validade.">
+  <meta name="description" content="RC Estoque Pro: controle de estoque com código de barras, validade por lote, histórico, relatório e alertas.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,7 +16,7 @@
     <header>
       <div class="marca">
         <a class="voltar" href="/" aria-label="Voltar para o RC">←</a>
-        <span class="ponto"></span><h1>RC Estoque</h1>
+        <span class="ponto"></span><h1>RC Estoque Pro</h1>
       </div>
       <div class="acoes">
         <button id="btn-novo" class="texto destaque" type="button">+ Novo</button>
@@ -65,6 +65,12 @@
             <input id="f-minimo" type="number" min="0" step="any" required value="1">
           </label>
         </div>
+        <label>Código de barras (opcional)
+          <span class="linha-codigo">
+            <input id="f-codigo" type="text" inputmode="numeric" maxlength="30" placeholder="Ex.: 7891000100103">
+            <button type="button" id="btn-bipar-form" class="texto">📷 Bipar</button>
+          </span>
+        </label>
         <label>Validade (se tiver)
           <input id="f-validade" type="date">
         </label>
@@ -74,9 +80,37 @@
         </div>
       </form>
 
-      <input id="busca" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
+      <div class="linha-busca">
+        <input id="busca" type="search" placeholder="Buscar produto ou código de barras..." aria-label="Buscar produto">
+        <button id="btn-bipar" class="texto" type="button">📷 Bipar</button>
+      </div>
+      <section id="camera" class="camera" hidden>
+        <video id="video-camera" playsinline muted></video>
+        <p class="suave">Aponte a câmera para o código de barras.</p>
+        <button id="btn-fechar-camera" class="texto" type="button">Fechar câmera</button>
+      </section>
       <ul id="lista-produtos" class="lista-produtos"></ul>
       <p id="vazio" class="suave" hidden>Nenhum produto ainda. Toque em "+ Novo produto" para começar.</p>
+
+      <section class="backup" aria-label="Relatório do estoque">
+        <h2>📊 Relatório</h2>
+        <h3>Produtos que mais giram (mais saídas)</h3>
+        <ul id="rel-giro" class="lista-historico"></ul>
+        <h3>Vencendo ou vencidos</h3>
+        <ul id="rel-validade" class="lista-historico"></ul>
+      </section>
+
+      <section class="backup" aria-label="Histórico de movimentações">
+        <h2>🧾 Histórico de movimentações</h2>
+        <ul id="lista-historico" class="lista-historico"></ul>
+        <p id="historico-vazio" class="suave" hidden>Nenhuma entrada ou saída registrada ainda.</p>
+      </section>
+
+      <section class="plano" aria-label="Plano RC">
+        <h2>Plano RC completo — R$ 19,90/mês</h2>
+        <p class="suave">Estoque Pro + Fiado Certo + Preço Certo num pacote só.
+        Protótipo: a cobrança ainda não está ativada e os dados ficam neste aparelho.</p>
+      </section>
 
       <p class="suave rodape">Protótipo do RC: os dados ficam salvos neste aparelho.
       Na versão para clientes, cada loja terá sua conta e os alertas chegam no celular do dono.</p>

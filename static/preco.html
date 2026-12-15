@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RC Preço Certo</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RC Preço Certo: custo e preço de venda para quem vende bolo, marmita, brigadeiro e artesanato, sem trabalhar de graça.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app estoque">
+    <header>
+      <div class="marca">
+        <a class="voltar" href="/" aria-label="Voltar para o RC">←</a>
+        <span class="ponto"></span><h1>RC Preço Certo</h1>
+      </div>
+      <div class="acoes">
+        <button id="btn-novo" class="texto destaque" type="button">+ Novo</button>
+      </div>
+    </header>
+
+    <main class="estoque-main">
+      <section class="resumo" aria-label="Resumo do Preço Certo">
+        <div class="cartao"><strong id="res-produtos">0</strong><span>produtos</span></div>
+        <div class="cartao"><strong id="res-ingredientes">0</strong><span>ingredientes</span></div>
+        <div class="cartao"><strong id="res-lucro">R$ 0</strong><span>lucro médio/un</span></div>
+      </section>
+
+      <form id="form-receita" class="form-produto" hidden>
+        <h2 id="form-titulo">Novo produto</h2>
+        <label>Nome do produto
+          <input id="f-nome" type="text" required maxlength="80" placeholder="Ex.: Bolo de cenoura (fatia)">
+        </label>
+        <div class="linha">
+          <label>Rendimento (unidades)
+            <input id="f-rendimento" type="number" min="1" step="any" required value="1">
+          </label>
+          <label>Margem de lucro (%)
+            <input id="f-margem" type="number" min="0" step="any" required value="60">
+          </label>
+        </div>
+        <label>Taxa do app de entrega / marketplace (%, opcional)
+          <input id="f-taxa" type="number" min="0" max="99" step="any" value="0" placeholder="Ex.: 15">
+        </label>
+        <h3>Ingredientes da receita</h3>
+        <div id="itens-receita"></div>
+        <button type="button" id="btn-add-item" class="texto">+ Adicionar ingrediente</button>
+        <p id="previa" class="previa" aria-live="polite"></p>
+        <div class="linha botoes">
+          <button type="submit" class="enviar">Salvar produto</button>
+          <button type="button" id="btn-cancelar" class="texto">Cancelar</button>
+        </div>
+      </form>
+
+      <input id="busca" type="search" placeholder="Buscar produto..." aria-label="Buscar produto">
+      <ul id="lista-receitas" class="lista-produtos"></ul>
+      <p id="vazio" class="suave" hidden>Nenhum produto ainda. Toque em "+ Novo" para começar.</p>
+
+      <section class="backup" aria-label="Ingredientes e insumos">
+        <h2>🧂 Ingredientes e insumos</h2>
+        <p class="suave">Cadastre quanto você paga por cada ingrediente (ex.: farinha R$ 5,00 por 1 kg).
+        Quando o preço subir no mercado, edite aqui e os produtos recalculam sozinhos.</p>
+        <form id="form-ingrediente" class="form-ingrediente">
+          <label>Nome
+            <input id="i-nome" type="text" required maxlength="60" placeholder="Ex.: Farinha de trigo">
+          </label>
+          <div class="linha">
+            <label>Preço pago (R$)
+              <input id="i-preco" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="Ex.: 5,00">
+            </label>
+            <label>Quantidade
+              <input id="i-quantidade" type="number" min="0" step="any" required placeholder="Ex.: 1">
+            </label>
+            <label>Unidade
+              <select id="i-unidade">
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L (litro)</option>
+                <option value="ml">ml</option>
+                <option value="un">un (unidade)</option>
+                <option value="pct">pct (pacote)</option>
+                <option value="cx">cx (caixa)</option>
+              </select>
+            </label>
+          </div>
+          <div class="linha botoes">
+            <button type="submit" class="enviar" id="btn-salvar-ingrediente">Salvar ingrediente</button>
+            <button type="button" id="btn-cancelar-ingrediente" class="texto" hidden>Cancelar edição</button>
+          </div>
+        </form>
+        <ul id="lista-ingredientes" class="lista-produtos"></ul>
+      </section>
+
+      <section class="plano" aria-label="Plano RC">
+        <h2>Plano RC completo — R$ 19,90/mês</h2>
+        <p class="suave">Estoque Pro + Fiado Certo + Preço Certo num pacote só.
+        Protótipo: a cobrança ainda não está ativada e os dados ficam neste aparelho.</p>
+      </section>
+
+      <p class="suave rodape">Protótipo do RC: os dados ficam salvos neste aparelho.
+      Na versão para clientes, cada loja terá sua conta e os dados ficam na nuvem.</p>
+
+      <section class="backup" aria-label="Backup do Preço Certo">
+        <h2>Backup</h2>
+        <p class="suave">Guarde uma cópia dos ingredientes e produtos ou restaure em outro aparelho.</p>
+        <div class="linha botoes">
+          <button id="btn-exportar" class="texto" type="button">⬇ Exportar backup</button>
+          <button id="btn-importar" class="texto" type="button">⬆ Importar backup</button>
+          <input id="arquivo-backup" type="file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="preco.js"></script>
+</body>
+</html>

@@ -241,3 +241,41 @@ input[type="text"]:focus { outline: 2px solid var(--ciano); outline-offset: 1px;
 .alerta-texto { color: #ff8a80; font-weight: 700; }
 .lista-historico { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .lista-historico .pago { color: #8be08b; }
+
+/* ---------- RC Estoque Pro / Preço Certo / plano ---------- */
+.plano {
+  background: var(--painel); border: 1px solid var(--ciano-escuro);
+  border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.plano h2 { margin: 0; font-size: 1.05rem; }
+.plano p { margin: 0; line-height: 1.5; }
+.linha-busca { display: flex; gap: 8px; }
+.linha-busca #busca { flex: 1; min-width: 0; }
+.linha-codigo { display: flex; gap: 8px; }
+.linha-codigo input { flex: 1; min-width: 0; }
+.camera {
+  background: var(--painel); border: 1px solid var(--borda); border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+}
+.camera video { width: 100%; border-radius: 10px; background: #000; }
+.produto.destacado { border-color: var(--ciano); box-shadow: 0 0 0 2px var(--ciano-escuro); }
+.backup h3 { margin: 8px 0 0; font-size: 0.95rem; }
+.form-ingrediente { display: flex; flex-direction: column; gap: 10px; }
+.form-ingrediente label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--suave); }
+.form-ingrediente .linha { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.form-ingrediente .linha.botoes { display: flex; }
+.form-ingrediente input, .form-ingrediente select {
+  background: var(--fundo); border: 1px solid var(--borda); color: var(--texto);
+  border-radius: 10px; padding: 11px 12px; font-size: 1rem; font-family: inherit;
+  color-scheme: dark; min-width: 0;
+}
+.form-produto h3 { margin: 4px 0 0; font-size: 0.95rem; }
+#itens-receita { display: flex; flex-direction: column; gap: 8px; }
+.item-receita { display: grid; grid-template-columns: 1fr 84px 76px 44px; gap: 8px; }
+.item-receita select, .item-receita input {
+  background: var(--fundo); border: 1px solid var(--borda); color: var(--texto);
+  border-radius: 10px; padding: 11px 10px; font-size: 1rem; font-family: inherit;
+  color-scheme: dark; min-width: 0;
+}
+.previa { margin: 0; line-height: 1.55; font-size: 0.95rem; }
+.preco-numeros { flex-wrap: wrap; }
