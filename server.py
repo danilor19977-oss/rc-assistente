@@ -41,6 +41,8 @@ class Manipulador(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Security-Policy", CSP)
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
+        self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(corpo)
@@ -61,7 +63,10 @@ class Manipulador(BaseHTTPRequestHandler):
             caminho = "/fiado.html"
         if caminho == "/preco":
             caminho = "/preco.html"
-        alvo = (PASTA_ESTATICA / caminho.lstrip("/")).resolve()
+        if "\x00" in caminho or "\\" in caminho:
+            alvo = PASTA_ESTATICA  # caminho malformado: vira 404
+        else:
+            alvo = (PASTA_ESTATICA / caminho.lstrip("/")).resolve()
         # só entrega arquivos de dentro da pasta static/
         if PASTA_ESTATICA not in alvo.parents or not alvo.is_file():
             return self._json(404, {"erro": "não encontrado"})
