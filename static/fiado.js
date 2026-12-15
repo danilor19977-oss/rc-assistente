@@ -54,6 +54,13 @@
       if (!dados || !Array.isArray(dados.clientes) || !Array.isArray(dados.lancamentos)) {
         return exemplos();
       }
+      dados.clientes = dados.clientes.filter(function (c) {
+        return c && typeof c.nome === "string" && c.id != null;
+      });
+      dados.lancamentos = dados.lancamentos.filter(function (l) {
+        return l && l.clienteId != null && (l.tipo === "compra" || l.tipo === "pagamento") &&
+          isFinite(Number(l.valor));
+      });
       return dados;
     } catch (e) { return exemplos(); }
   }
@@ -176,8 +183,12 @@
   function pedirValor(titulo) {
     var v = window.prompt(titulo, "");
     if (v === null) return null;
-    var n = Number(String(v).replace(/\./g, "").replace(",", "."));
-    if (!isFinite(n) || n <= 0) { window.alert("Valor inválido."); return null; }
+    // aceita 86,50 | 86.50 | 1.234,56 | 1.234 (milhar)
+    var t = String(v).trim().replace(/\s/g, "").replace(/^R\$/i, "");
+    if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    var n = Number(t);
+    if (!isFinite(n) || n <= 0 || n > 1000000) { window.alert("Valor inválido."); return null; }
     return Math.round(n * 100) / 100;
   }
 
@@ -212,7 +223,7 @@
     var url = numero
       ? "https://wa.me/" + numero + "?text=" + encodeURIComponent(msg)
       : "https://wa.me/?text=" + encodeURIComponent(msg);
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   function mostrarHistorico(cliente) {
@@ -291,6 +302,9 @@
     var arquivo = arquivoEl.files && arquivoEl.files[0];
     arquivoEl.value = "";
     if (!arquivo) return;
+    if (arquivo.size > 5 * 1024 * 1024) {
+      window.alert("Arquivo grande demais para ser um backup do RC."); return;
+    }
     var leitor = new FileReader();
     leitor.onload = function () {
       try {
@@ -298,24 +312,31 @@
         if (!pacote || !Array.isArray(pacote.clientes) || !Array.isArray(pacote.lancamentos)) {
           throw new Error("formato");
         }
-        var clientes = pacote.clientes.filter(function (c) {
-          return c && typeof c.nome === "string" && c.nome.trim() && c.id;
+        var vistos = Object.create(null);
+        var DATA_OK = /^\d{4}-\d{2}-\d{2}$/;
+        var clientes = pacote.clientes.slice(0, 5000).filter(function (c) {
+          if (!c || typeof c.nome !== "string" || !c.nome.trim() || !c.id) return false;
+          var k = String(c.id);
+          if (vistos[k]) return false;
+          vistos[k] = true;
+          return true;
         }).map(function (c) {
           return { id: String(c.id), nome: c.nome.trim().slice(0, 80),
             telefone: typeof c.telefone === "string" ? c.telefone.slice(0, 20) : "",
-            limite: Math.max(0, Number(c.limite) || 0) };
+            limite: Math.min(1e9, Math.max(0, Number(c.limite) || 0)) };
         });
-        var ids = {};
+        var ids = Object.create(null);
         clientes.forEach(function (c) { ids[c.id] = true; });
-        var lancamentos = pacote.lancamentos.filter(function (l) {
-          return l && ids[l.clienteId] && (l.tipo === "compra" || l.tipo === "pagamento") &&
-            Number(l.valor) > 0;
+        var lancamentos = pacote.lancamentos.slice(0, 50000).filter(function (l) {
+          return l && ids[String(l.clienteId)] === true &&
+            (l.tipo === "compra" || l.tipo === "pagamento") &&
+            isFinite(Number(l.valor)) && Number(l.valor) > 0 && Number(l.valor) <= 1e7;
         }).map(function (l) {
-          return { id: String(l.id || uid()), clienteId: l.clienteId, tipo: l.tipo,
+          return { id: String(l.id || uid()), clienteId: String(l.clienteId), tipo: l.tipo,
             valor: Math.round(Number(l.valor) * 100) / 100,
             descricao: typeof l.descricao === "string" ? l.descricao.slice(0, 80) : "",
-            data: typeof l.data === "string" ? l.data.slice(0, 10) : daquiA(0),
-            vencimento: typeof l.vencimento === "string" ? l.vencimento.slice(0, 10) : "" };
+            data: typeof l.data === "string" && DATA_OK.test(l.data.slice(0, 10)) ? l.data.slice(0, 10) : daquiA(0),
+            vencimento: typeof l.vencimento === "string" && DATA_OK.test(l.vencimento.slice(0, 10)) ? l.vencimento.slice(0, 10) : "" };
         });
         if (!clientes.length) throw new Error("vazio");
         if (!window.confirm("Importar " + clientes.length + " cliente(s) do backup?\n" +

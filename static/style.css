@@ -35,8 +35,11 @@ header {
   padding: 14px 4px;
 }
 
-.marca { display: flex; align-items: center; gap: 10px; }
-.marca h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.marca h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.12em; text-transform: uppercase;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acoes { flex-shrink: 0; }
+@media (max-width: 360px) { .marca h1 { font-size: 1rem; letter-spacing: 0.06em; } }
 .ponto {
   width: 12px; height: 12px; border-radius: 50%;
   background: var(--ciano);
@@ -262,7 +265,7 @@ input[type="text"]:focus { outline: 2px solid var(--ciano); outline-offset: 1px;
 .backup h3 { margin: 8px 0 0; font-size: 0.95rem; }
 .form-ingrediente { display: flex; flex-direction: column; gap: 10px; }
 .form-ingrediente label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--suave); }
-.form-ingrediente .linha { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.form-ingrediente .linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
 .form-ingrediente .linha.botoes { display: flex; }
 .form-ingrediente input, .form-ingrediente select {
   background: var(--fundo); border: 1px solid var(--borda); color: var(--texto);

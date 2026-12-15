@@ -105,6 +105,13 @@
     dados = exemplos();
     salvar();
   }
+  dados.ingredientes = dados.ingredientes.filter(function (i) {
+    return i && typeof i.nome === "string" && Object.prototype.hasOwnProperty.call(FAMILIAS, i.unidade);
+  });
+  dados.receitas = dados.receitas.filter(function (r) {
+    return r && typeof r.nome === "string" && Array.isArray(r.itens) &&
+      r.itens.every(function (it) { return it && typeof it === "object"; });
+  });
 
   function ingredientePorId(id) {
     var achado = null;
@@ -469,42 +476,47 @@
     var arquivo = arquivoEl.files && arquivoEl.files[0];
     arquivoEl.value = "";
     if (!arquivo) return;
+    if (arquivo.size > 5 * 1024 * 1024) {
+      window.alert("Arquivo grande demais para ser um backup do RC."); return;
+    }
     var leitor = new FileReader();
     leitor.onload = function () {
       try {
         var pacote = JSON.parse(String(leitor.result));
         if (!pacote || !Array.isArray(pacote.ingredientes) ||
             !Array.isArray(pacote.receitas)) throw new Error("formato");
-        var ingredientes = pacote.ingredientes.filter(function (i) {
+        var ingredientes = pacote.ingredientes.slice(0, 3000).filter(function (i) {
           return i && typeof i.nome === "string" && i.nome.trim() &&
-            Number(i.quantidade) > 0 && FAMILIAS[i.unidade];
+            isFinite(Number(i.quantidade)) && Number(i.quantidade) > 0 &&
+            Object.prototype.hasOwnProperty.call(FAMILIAS, i.unidade);
         }).map(function (i, idx) {
           return {
             id: typeof i.id === "string" && i.id ? i.id : "imp-i" + idx,
             nome: i.nome.trim().slice(0, 60),
-            preco: Math.max(0, Number(i.preco) || 0),
-            quantidade: Number(i.quantidade),
+            preco: Math.min(1e9, Math.max(0, Number(i.preco) || 0)),
+            quantidade: Math.min(1e9, Number(i.quantidade)),
             unidade: i.unidade
           };
         });
-        var idsValidos = {};
+        var idsValidos = Object.create(null);
         ingredientes.forEach(function (i) { idsValidos[i.id] = true; });
-        var receitas = pacote.receitas.filter(function (r) {
+        var receitas = pacote.receitas.slice(0, 3000).filter(function (r) {
           return r && typeof r.nome === "string" && r.nome.trim() &&
             Array.isArray(r.itens);
         }).map(function (r, idx) {
           return {
             id: typeof r.id === "string" && r.id ? r.id : "imp-r" + idx,
             nome: r.nome.trim().slice(0, 80),
-            rendimento: Math.max(1, Number(r.rendimento) || 1),
-            margem: Math.max(0, Number(r.margem) || 0),
+            rendimento: Math.min(1e6, Math.max(1, Number(r.rendimento) || 1)),
+            margem: Math.min(10000, Math.max(0, Number(r.margem) || 0)),
             taxa: Math.min(99, Math.max(0, Number(r.taxa) || 0)),
             itens: r.itens.filter(function (it) {
-              return it && idsValidos[it.ingredienteId] &&
-                Number(it.quantidade) > 0 && FAMILIAS[it.unidade];
+              return it && idsValidos[it.ingredienteId] === true &&
+                isFinite(Number(it.quantidade)) && Number(it.quantidade) > 0 &&
+                Object.prototype.hasOwnProperty.call(FAMILIAS, it.unidade);
             }).map(function (it) {
               return { ingredienteId: it.ingredienteId,
-                       quantidade: Number(it.quantidade), unidade: it.unidade };
+                       quantidade: Math.min(1e9, Number(it.quantidade)), unidade: it.unidade };
             })
           };
         }).filter(function (r) { return r.itens.length; });

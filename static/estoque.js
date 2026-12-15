@@ -53,8 +53,8 @@
     p.codigoBarras = typeof p.codigoBarras === "string" ? p.codigoBarras : "";
     if (!Array.isArray(p.lotes)) p.lotes = [];
     p.lotes = p.lotes.filter(function (l) {
-      return l && Number(l.quantidade) > 0;
-    }).map(function (l) {
+      return l && isFinite(Number(l.quantidade)) && Number(l.quantidade) > 0;
+    }).slice(0, 200).map(function (l) {
       return {
         id: typeof l.id === "string" && l.id ? l.id : novoId("l"),
         quantidade: arredondar(l.quantidade),
@@ -122,10 +122,15 @@
     produtos = exemplos();
     try { localStorage.setItem(CHAVE_EXEMPLOS, "1"); } catch (e) { /* ignora */ }
   } else {
-    produtos = produtos.map(normalizarProduto);
+    produtos = produtos.filter(function (p) {
+      return p && typeof p === "object" && typeof p.nome === "string" && typeof p.id === "string";
+    }).map(normalizarProduto);
   }
   var historico = lerJSON(CHAVE_HISTORICO, []);
   if (!Array.isArray(historico)) historico = [];
+  historico = historico.filter(function (h) {
+    return h && typeof h === "object" && typeof h.nome === "string";
+  });
   salvar();
 
   function diasParaVencer(validade) {
@@ -568,22 +573,25 @@
     var arquivo = arquivoEl.files && arquivoEl.files[0];
     arquivoEl.value = "";
     if (!arquivo) return;
+    if (arquivo.size > 5 * 1024 * 1024) {
+      window.alert("Arquivo grande demais para ser um backup do RC."); return;
+    }
     var leitor = new FileReader();
     leitor.onload = function () {
       try {
         var dados = JSON.parse(String(leitor.result));
         var lista = Array.isArray(dados) ? dados : dados.produtos;
         if (!Array.isArray(lista)) throw new Error("formato");
-        var limpos = lista.filter(function (p) {
+        var limpos = lista.slice(0, 5000).filter(function (p) {
           return p && typeof p.nome === "string" && p.nome.trim();
         }).map(function (p, i) {
           return normalizarProduto({
             id: typeof p.id === "string" && p.id ? p.id : "imp" + i + Date.now().toString(36),
             nome: p.nome.trim().slice(0, 80),
             categoria: typeof p.categoria === "string" ? p.categoria.slice(0, 40) : "",
-            quantidade: Math.max(0, Number(p.quantidade) || 0),
+            quantidade: Math.min(1e9, Math.max(0, Number(p.quantidade) || 0)),
             unidade: typeof p.unidade === "string" ? p.unidade.slice(0, 10) : "un",
-            minimo: Math.max(0, Number(p.minimo) || 0),
+            minimo: Math.min(1e9, Math.max(0, Number(p.minimo) || 0)),
             validade: typeof p.validade === "string" ? p.validade.slice(0, 10) : "",
             codigoBarras: typeof p.codigoBarras === "string" ? p.codigoBarras.slice(0, 30) : "",
             lotes: Array.isArray(p.lotes) ? p.lotes : []
@@ -601,7 +609,7 @@
               produtoId: typeof h.produtoId === "string" ? h.produtoId : "",
               nome: h.nome.slice(0, 80),
               tipo: h.tipo,
-              quantidade: Math.max(0, Number(h.quantidade) || 0),
+              quantidade: Math.min(1e9, Math.max(0, Number(h.quantidade) || 0)),
               unidade: typeof h.unidade === "string" ? h.unidade.slice(0, 10) : "un",
               validadeLote: typeof h.validadeLote === "string" ? h.validadeLote.slice(0, 10) : "",
               data: typeof h.data === "string" ? h.data.slice(0, 30) : ""
